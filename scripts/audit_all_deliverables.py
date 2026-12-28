@@ -139,7 +139,7 @@ def audit_root(root: Path) -> list[dict]:
         ("case1_555_orch", root / "tests/test_case_1_555_breathing_led/work/555_breathing_led.zip"),
         ("case2_esp32_orch", root / "tests/test_case_2_esp32_subscreen/work/esp32_subscreen.zip"),
         ("case3_foc_orch", root / "tests/test_case_3_foc_driver/work/foc_driver_840.zip"),
-        ("badge_v15_wish", root / "work_badge/badge_v15_wish.zip"),
+        ("badge_v16_wish", root / "work_badge/badge_v16_wish.zip"),
     ]
     for label, zp in zip_cases:
         if zp.is_file():

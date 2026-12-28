@@ -3,36 +3,36 @@
 两颗 HT16K33A 各管半屏，各走一路 I²C 上拉接 5V；
 主控 CH32V203C8T6 + 12MHz 晶振；...
 解析模式: rules
-解析出 27 个器件: ['D1:0402LED', 'U1:HT16K33A-28SSOP', 'U2:HT16K33A-28SSOP', 'U3:CH32V203C8T6', 'Y1:ABM10AIG-12.000MHZ-4Z-T3', 'J1:TYPE-C-31-M-12', 'F1:SMD1206-400-12V', 'U4:ME6211C33M5G-N', 'U5:LSM6DS3TR-C', 'SW1:按键', 'SW2:按键', 'SW3:按键', 'J2:HMT-2.54-1*4PM', 'R1:0603WAF5101T5E', 'R2:0603WAF5101T5E', 'C1:CC0603KRX7R9BB104', 'C2:CL10A106KP8NNNC', 'C3:CC0603KRX7R9BB104', 'C4:CC0603KRX7R9BB104', 'C5:CC0603KRX7R9BB104', 'C6:CC0603KRX7R9BB104', 'R3:0603WAF4701T5E', 'R4:0603WAF4701T5E', 'R5:0603WAF4701T5E', 'R6:0603WAF4701T5E', 'C7:CC0603JRNPO9BN220', 'C8:CC0603JRNPO9BN220']
-名称数量核对 (10项): 0402->0402LED×256, HT16K33A->HT16K33A-28SSOP×2, CH32V203C8T6->CH32V203C8T6×1, 12MHz->ABM10AIG-12.000MHZ-4Z-T3×1, USB-C->TYPE-C-31-M-12×1, 自恢复保险丝->SMD1206-400-12V×1, ME6211->ME6211C33M5G-N×1, LSM6DS3TR-C->LSM6DS3TR-C×1, 按键->按键×3, SWD->HMT-2.54-1*4PM×1
+解析出 29 个器件: ['D1:0402LED', 'U1:HT16K33A-28SSOP', 'U2:HT16K33A-28SSOP', 'U3:CH32V203C8T6', 'Y1:ABM10AIG-12.000MHZ-4Z-T3', 'J1:TYPE-C-31-M-12', 'F1:SMD1206P075TF/16_C545217', 'U4:ME6211C33M5G-N', 'U5:LSM6DS3TR-C', 'SW1:按键', 'SW2:按键', 'SW3:按键', 'J2:HMT-2.54-1*4PM', 'R1:0603WAF5101T5E', 'R2:0603WAF5101T5E', 'C1:CC0603KRX7R9BB104', 'C2:CL10A106KP8NNNC', 'C3:CC0603KRX7R9BB104', 'C4:CC0603KRX7R9BB104', 'C5:CC0603KRX7R9BB104', 'C6:CC0603KRX7R9BB104', 'R3:0603WAF4701T5E', 'R4:0603WAF4701T5E', 'R5:0603WAF4701T5E', 'R6:0603WAF4701T5E', 'C7:CC0603JRNPO9BN220', 'C8:CC0603JRNPO9BN220', 'C9:CC0603KRX7R9BB104', 'R7:0603WAF1002T5E']
+名称数量核对 (10项): 0402->0402LED×256, HT16K33A->HT16K33A-28SSOP×2, CH32V203C8T6->CH32V203C8T6×1, 12MHz->ABM10AIG-12.000MHZ-4Z-T3×1, USB-C->TYPE-C-31-M-12×1, 自恢复保险丝->SMD1206P075TF/16_C545217×1, ME6211->ME6211C33M5G-N×1, LSM6DS3TR-C->LSM6DS3TR-C×1, 按键->按键×3, SWD->HMT-2.54-1*4PM×1
 规划网络 (71): ['USB_CC1', 'USB_CC2', 'I2C_SDA', 'I2C_SCL', 'I2C2_SDA', 'I2C2_SCL', 'SPI_SCK', 'SPI_MOSI', 'SPI_MISO', 'SPI_CS', 'HSE_IN', 'HSE_OUT', 'USB_DP', 'USB_DM', 'KEY_NRST', 'KEY_BOOT0', 'KEY_PA0', 'SWDIO', 'SWCLK', 'M1_ROW0', 'M1_ROW1', 'M1_ROW2', 'M1_ROW3', 'M1_ROW4', 'M1_ROW5', 'M1_ROW6', 'M1_ROW7', 'M1_ROW8', 'M1_ROW9', 'M1_ROW10', 'M1_ROW11', 'M1_ROW12', 'M1_ROW13', 'M1_ROW14', 'M1_ROW15', 'M1_COM0', 'M1_COM1', 'M1_COM2', 'M1_COM3', 'M1_COM4', 'M1_COM5', 'M1_COM6', 'M1_COM7', 'M2_ROW0', 'M2_ROW1', 'M2_ROW2', 'M2_ROW3', 'M2_ROW4', 'M2_ROW5', 'M2_ROW6', 'M2_ROW7', 'M2_ROW8', 'M2_ROW9', 'M2_ROW10', 'M2_ROW11', 'M2_ROW12', 'M2_ROW13', 'M2_ROW14', 'M2_ROW15', 'M2_COM0', 'M2_COM1', 'M2_COM2', 'M2_COM3', 'M2_COM4', 'M2_COM5', 'M2_COM6', 'M2_COM7', 'VBUS', '5V', '3V3', 'GND']
 约束: 96.5x49.5mm, 4层, 铜厚=1oz, 安装孔=0, ['四层', '立创编号', '贴片库有货']
 电力电路规范体检: ok=True (16/16 passed, warnings=0, failed=[])
 [1/6] 工程就绪: wishforge_board_1797319056821_0.eprj3 (mode=ONLINE(cloned local: wishforge_board_1797319056821_0.eprj3))
 [选型核验] 已自动补齐/替换 3 项器件: ['SW1->C9900024939', 'SW2->C9900024939', 'SW3->C9900024939']
 [电气审核] 16/16 passed | ok=True
-[2/6] 器件放置: 成功 282，跳过 0
-[演示截图] 已保存 <PROJECT_ROOT>\demo\01_placement.png
-[3/6] 原理图连线: 已连 659 引脚, 网络 71 条, NC 42 脚, 原理图DRC=通过
-[演示截图] 已保存 <PROJECT_ROOT>\demo\02_wiring.png
-[4/6] PCB生成: 96.5x49.5mm, 4层, 导入=282器件, 布线=completed, 覆铜=4区
-[演示截图] 已保存 <PROJECT_ROOT>\demo\03_pcb_pour.png
+[2/6] 器件放置: 成功 284，跳过 0
+[演示截图] 已保存 <DESKTOP>\WishForge\demo\01_placement.png
+[3/6] 原理图连线: 已连 670 引脚, 网络 71 条, NC 35 脚, 原理图DRC=通过
+[演示截图] 已保存 <DESKTOP>\WishForge\demo\02_wiring.png
+[4/6] PCB生成: 96.5x49.5mm, 4层, 导入=284器件, 布线=completed, 覆铜=4区
+[演示截图] 已保存 <DESKTOP>\WishForge\demo\03_pcb_pour.png
 [5/6] DRC 复验: ok=True, PCB=通过(0 issues), 原理图=通过
-[演示截图] 已保存 <PROJECT_ROOT>\demo\04_drc_clean.png
-[6/6] 制造文件导出与打包: 4 项 -> ./work_badge\badge_v13_wish.zip
-[演示截图] 已保存 <PROJECT_ROOT>\demo\05_deliverables.png
+[演示截图] 已保存 <DESKTOP>\WishForge\demo\04_drc_clean.png
+[6/6] 制造文件导出与打包: 5 项 -> ./work_badge\badge_v16_wish.zip
+[演示截图] 已保存 <DESKTOP>\WishForge\demo\05_deliverables.png
 
 ============================================================
 结果: 成功
-许愿完成：放置 282 个器件，连线 659 引脚 / 71 网络，PCB completed（覆铜 4 区），导出 4 项制造文件，DRC 通过，功能网表 通过
+许愿完成：放置 284 个器件，连线 670 引脚 / 71 网络，PCB completed（覆铜 4 区），导出 5 项制造文件，DRC 通过，功能网表 通过，物理电气 通过
 
-放置的官方库器件 (282):
+放置的官方库器件 (284):
   U1     HT16K33A-28SSOP [C5444738]
   U2     HT16K33A-28SSOP [C5444738]
   U3     CH32V203C8T6 [C3001172]
   Y1     ABM10AIG-12.000MHZ-4Z-T3 [C1985574]
   J1     TYPE-C-31-M-12 [C165948]
-  F1     SMD1206-400-12V [C47002362]
+  F1     SMD1206P075TF/16_C545217 [C545217]
   U4     ME6211C33M5G-N [C82942]
   U5     LSM6DS3TR-C [C967633]
   SW1    按键 [C9900024939]
@@ -42,9 +42,9 @@
   R1     0603WAF5101T5E [C23186]
   R2     0603WAF5101T5E [C23186]
   C1     CC0603KRX7R9BB104 [C14663]
-  ... 另有 267 个
+  ... 另有 269 个
 
-原理图连线: 已连 659 引脚 / 71 条网络 / NC=42 / 原理图DRC=通过
+原理图连线: 已连 670 引脚 / 71 条网络 / NC=35 / 原理图DRC=通过
   [signal] USB_CC1: J1.A5, R1.1
   [signal] USB_CC2: J1.B5, R2.1
   [signal] I2C_SDA: U3.43, U1.27, R3.2
@@ -56,17 +56,18 @@
   [signal] SPI_MISO: U3.16, U5.1
   [signal] SPI_CS: U3.14, U5.12
 
-PCB 生成: 111x56.9mm (已按器件封装自动扩框) (4层, 铜厚=1oz [copperThickness1oz], 安装孔=0), 导入 282 器件, 布线=completed  (traces=2651), 覆铜=4 区 (['GND', '5V']), POWER_RAILS=['GND', 'VBUS', '5V', '3V3']
+PCB 生成: 111x56.9mm (4层, 铜厚=1oz [copperThickness1oz], 安装孔=0), 导入 284 器件, 布线=completed  (traces=2859), 覆铜=4 区 (['GND', '5V']), POWER_RAILS=['GND', 'VBUS', '5V', '3V3']
 
-制造文件 (4):
-  BOM        OK / 2490 bytes
-  netlist    OK / 643561 bytes
+制造文件 (5):
+  BOM        OK / 2563 bytes
+  netlist    OK / 648394 bytes
+  netlist_pads OK / 11845 bytes
   gerber     OK
-  PnP        OK / 41362 bytes
+  PnP        OK / 41798 bytes
 
 DRC: ok=True (PCB=True, SCH=True, pcbIssues=0)
-DFM自检: ready=True (BOM=15行, PnP=282行, netlist=71网/645137B, Gerber=17层)
+DFM自检: ready=True (BOM=16行, PnP=284行, netlist=71网/650083B, Gerber=17层, JLCPCB_PCBA=True, 物理电气=True(17/19 passed))
 
-交付包: ./work_badge\badge_v13_wish.zip
+交付包: ./work_badge\badge_v16_wish.zip
 工程状态: ./work_badge\wish_state.json
 ============================================================

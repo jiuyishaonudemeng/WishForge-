@@ -79,20 +79,20 @@ wish.md（我想要 + 关键器件 + PCB 约束 + 验收标准，自动截断 ##
 
 ### 案例四：教程提示符徽章（32×8 红色点阵 4 层板 — ✅ 实机重跑全绿）
 
-> **状态（2026-12-16 实机重跑 `badge_v12/v13`）**：
+> **状态（2026-12-28 实机重跑 `badge_v16`）**：
 > - **2026-12-15 历史批次 (`badge_v6`)**：DRC 通过但功能不完整（LED 矩阵未连、点不亮）——93 引脚、NC=604、双 HT16K33A 共用 I²C 地址冲突。
-> - **2026-12-16 修复后重跑 (`badge_v12/v13`)**：**256/256 交叉点全覆盖、功能检查 9/9 通过、DRC 全绿（pcbIssues=0）、DFM ready=True**。`demo/badge_demo.webm` 与 5 张截图已用修复后代码重录（端到端 6 分钟，exit=0）。修复链见下表。
+> - **2026-12-28 最新重录 (`badge_v16`)**：**284/284 器件（含 `NRST 100nF` POR 电容 `C9`）、256/256 交叉点全覆盖、功能 `9/9` 通过、物理真实电气 `17/19`（零错误）、DRC 全绿（`pcbIssues=0`）、JLCPCB PCBA 就绪**；`xtal_cap=4.6mm`、`decap_via=2.5mm`、`USB` 偏斜 `0.48mm (3.2ps)`。`demo/badge_demo.webm`（`9m09s`、`9.43MB`）与 5 张 `1721×1033` 阶段截图已用最新代码重录（`exit=0`，日志已脱敏）。
 
-命令：`python -u wish.py --demo badge --project badge_v7 --work-dir ./work_badge`
+命令：`py -3.14 -u scripts/record_badge_demo.py`（内部调用 `python -u wish.py --demo badge --project badge_v16 --work-dir ./work_badge`）
 
-| 项 | 历史批次 (`badge_v6`，点不亮) | 最终修复 (`badge_v12/v13`，✅ 全绿) |
+| 项 | 历史批次 (`badge_v6`，点不亮) | 最新实录 (`badge_v16`，✅ 全绿) |
 |---|---|---|
-| 功能验收结论 | ❌ 空矩阵、点不亮 | ✅ **交叉点 256/256、功能 9/9、DRC 全绿、DFM ready** |
-| 器件放置 | 280/280，10/10 对账 | 282 器件（含 I2C2 双 4.7kΩ 上拉） |
-| 原理图连线 | 93 引脚 / 21 网，NC=604 | 659 引脚 / 71 网，NC=42；256 LED 两脚均接入互异网 ✅、双 I²C 无冲突 ✅ |
+| 功能验收结论 | ❌ 空矩阵、点不亮 | ✅ **交叉点 256/256、功能 9/9、物理 17/19、DRC 全绿、PCBA ready** |
+| 器件放置 | 280/280，10/10 对账 | 284 器件（含 I2C2 双 `4.7kΩ` 上拉 + `NRST 100nF` `C9`） |
+| 原理图连线 | 93 引脚 / 21 网，NC=604 | 670 引脚 / 71 网，NC=35；256 LED 两脚均接入互异网 ✅、双 I²C 无冲突 ✅ |
 | LED 矩阵交叉点 | 未连 | ✅ **256/256 独立 ROW×COM 像素全覆盖** |
-| PCB / DRC | `pcbIssues=0`（空矩阵假绿） | `111×56.9mm` 4 层，✅ `DRC ok=True (PCB=True, SCH=True, pcbIssues=0)` |
-| 交付演示证据 | 旧录屏（点不亮） | ✅ `demo/badge_demo.webm` + 5 张截图已重录（2026-12-16，exit=0） |
+| PCB / DRC | `pcbIssues=0`（空矩阵假绿） | `111.0×56.9mm` 4 层 / `2859` traces / `540` 过孔，✅ `DRC ok=True (pcbIssues=0)` |
+| 交付演示证据 | 旧录屏（点不亮） | ✅ `demo/badge_demo.webm`（`9m09s`）+ 5 张截图已重录（2026-12-28，exit=0） |
 
 **修复历程（关键排错，供复盘）**：
 - `badge_v7`：ROW 改引脚号 → 交叉点 56→168。发现 `wiring.wiredNets` 正确但 PADS 网表错位（EDA 标签串位）。

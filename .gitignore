@@ -41,7 +41,7 @@ tests/test_case_3_foc_driver/work/*
 
 !work_badge/
 work_badge/*
-!work_badge/badge_v15_wish.zip
+!work_badge/badge_v16_wish.zip
 
 # OS
 .DS_Store

@@ -41,9 +41,82 @@ from __future__ import annotations
 import io
 import json
 import math
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 import zipfile
+from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple, Union
+
+def _find_ngspice() -> Optional[str]:
+    """查找本地可用的 ngspice 可执行文件（零硬编码个人用户名）。"""
+    env_exe = os.environ.get("NGSPICE_EXE", "").strip()
+    if env_exe and os.path.isfile(env_exe):
+        return env_exe
+    for name in ("ngspice_con", "ngspice"):
+        found = shutil.which(name)
+        if found:
+            return found
+    home_cand = Path.home() / "tools" / "ngspice" / "Spice64" / "bin" / "ngspice_con.exe"
+    if home_cand.is_file():
+        return str(home_cand)
+    return None
+
+
+def _simulate_buck_lc_ngspice(l_h: float, c_f: float, r_load_ohm: float = 10.0) -> Optional[Dict[str, float]]:
+    """使用 ngspice -b 对实际提取的 Buck L/C 参数执行 AC 扫频（含 DCR/ESR）。"""
+    exe = _find_ngspice()
+    if not exe or l_h <= 0 or c_f <= 0:
+        return None
+    cir_text = (
+        "* WishForge Buck LC AC check\n"
+        "V1 in 0 AC 1\n"
+        f"L1 in sw {l_h:.9g}\n"
+        "R_dcr sw out 0.1\n"
+        f"C1 out esr_n {c_f:.9g}\n"
+        "R_esr esr_n 0 0.05\n"
+        f"R_load out 0 {r_load_ohm:.6g}\n"
+        ".ac dec 40 50 500k\n"
+        ".control\n"
+        "run\n"
+        "meas ac f3db when vdb(out)=-3 fall=1\n"
+        "meas ac peak_db max vdb(out)\n"
+        "quit 0\n"
+        ".endc\n"
+        ".end\n"
+    )
+    cir_path = ""
+    try:
+        fd, cir_path = tempfile.mkstemp(prefix="wf_lc_", suffix=".cir")
+        with os.fdopen(fd, "w", encoding="ascii") as f:
+            f.write(cir_text)
+        proc = subprocess.run(
+            [exe, "-b", cir_path],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=6,
+            check=False,
+        )
+        out_txt = (proc.stdout or b"").decode("utf-8", errors="ignore") + "\n" + (proc.stderr or b"").decode("utf-8", errors="ignore")
+        m_f3 = re.search(r"f3db\s*=\s*([0-9.eE+-]+)", out_txt, re.I)
+        m_pk = re.search(r"peak_db\s*=\s*([0-9.eE+-]+)", out_txt, re.I)
+        res: Dict[str, float] = {}
+        if m_f3:
+            res["f3db_hz"] = round(float(m_f3.group(1)), 1)
+        if m_pk:
+            res["peak_db"] = round(float(m_pk.group(1)), 2)
+        return res if res else None
+    except Exception:
+        return None
+    finally:
+        if cir_path and os.path.isfile(cir_path):
+            try:
+                os.remove(cir_path)
+            except OSError:
+                pass
+
 
 _PWR_RE = re.compile(
     r"^(?:VCC|VDD|VBUS|VBAT|VIN|VOUT|PVDD|1V1_CORE|\+?1V\d|\+?3V3|\+?3\.3V|\+?5V|\+?12V|\+?24V|PWR)$",
@@ -2214,6 +2287,22 @@ def audit_physical_netlist(
                             )
                             if c_out and c_out > 0:
                                 metrics["buck_lc_resonance_hz"] = round(1.0 / (2.0 * math.pi * math.sqrt(l_h * c_out)), 1)
+                                sp = _simulate_buck_lc_ngspice(l_h, c_out)
+                                if sp:
+                                    metrics["spice_engine"] = "ngspice"
+                                    if "f3db_hz" in sp:
+                                        metrics["buck_lc_spice_f3db_hz"] = sp["f3db_hz"]
+                                    if "peak_db" in sp:
+                                        metrics["buck_lc_spice_peak_db"] = sp["peak_db"]
+                                        if sp["peak_db"] > 6.0:
+                                            _rec(
+                                                "spice_buck_lc_peaking",
+                                                False,
+                                                f"ngspice AC扫频显示Buck LC欠阻尼谐振峰 +{sp['peak_db']}dB（f-3dB={sp.get('f3db_hz')}Hz，建议核查阻尼/ESR或补偿网络）",
+                                                warn_only=True,
+                                            )
+                                else:
+                                    metrics.setdefault("spice_engine", "analytic")
                     if "swpa5040s470" in l_blob.lower() or "c86617" in l_blob.lower():
                         ind_warns.append(f"{lr}(SWPA5040S470MT Isat=1.1A 低于 Buck 峰值输出能力，重载建议 >=3A)")
         if _LDO_RE.search(blob_u):

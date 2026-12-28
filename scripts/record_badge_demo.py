@@ -11,6 +11,7 @@ from __future__ import annotations
 import glob
 import io
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -20,10 +21,13 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
 from capture_lceda_window import capture_window_bgra
+from src.config import redact_local_paths
 
 DEMO_DIR = os.path.join(ROOT, "demo")
 os.makedirs(DEMO_DIR, exist_ok=True)
@@ -33,9 +37,12 @@ def find_ffmpeg() -> str:
     local_app = os.environ.get("LOCALAPPDATA", "")
     pattern = os.path.join(local_app, "ms-playwright", "ffmpeg-*", "ffmpeg-win64.exe")
     matches = sorted(glob.glob(pattern))
-    if not matches:
-        raise FileNotFoundError(f"未找到 Playwright ffmpeg-win64.exe: {pattern}")
-    return matches[-1]
+    if matches:
+        return matches[-1]
+    sys_ff = shutil.which("ffmpeg")
+    if sys_ff:
+        return sys_ff
+    raise FileNotFoundError(f"未找到 ffmpeg（Playwright: {pattern} 或 PATH）")
 
 
 def main() -> int:
@@ -101,10 +108,16 @@ def main() -> int:
     env["WISHFORGE_CAPTURE_DIR"] = DEMO_DIR
     env["PYTHONUNBUFFERED"] = "1"
 
+    project_name = os.environ.get("WISHFORGE_DEMO_PROJECT", "badge_v16").strip() or "badge_v16"
+    for old_png in glob.glob(os.path.join(DEMO_DIR, "*.png")):
+        try:
+            os.remove(old_png)
+        except OSError:
+            pass
     cmd = [
         "python", "-u", "wish.py",
         "--demo", "badge",
-        "--project", "badge_v13",
+        "--project", project_name,
         "--work-dir", "./work_badge",
     ]
     print(f"[录屏] 开始执行并录制: {' '.join(cmd)}")
@@ -137,7 +150,8 @@ def main() -> int:
     _out, ff_err = ff_proc.communicate(timeout=60)
 
     with open(log_path, "w", encoding="utf-8") as f:
-        f.writelines(lines)
+        for ln in lines:
+            f.write(redact_local_paths(ln))
 
     shots = sorted(f for f in os.listdir(DEMO_DIR) if f.endswith(".png"))
     vsize = os.path.getsize(video_path) if os.path.isfile(video_path) else 0

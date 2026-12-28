@@ -47,7 +47,7 @@ WHITELIST_TEST_DELIVERABLE_ZIPS = {
 
 # 徽章案例交付 ZIP（256/256 交叉点、DRC 全绿，随 demo 一起交付）
 WHITELIST_BADGE_DELIVERABLE_ZIPS = {
-    "work_badge/badge_v15_wish.zip",
+    "work_badge/badge_v16_wish.zip",
 }
 
 FORBIDDEN_PARTS = {".git", "__pycache__", "logs"}
