@@ -14,14 +14,14 @@
 
 > **两套入口的实测数据不可交叉对比**：下面前四条是 `wish.py` 入口（45~93 引脚/板），`tests/test_case_*` 是 `wishforge.py` 入口且输入是不同的示例需求（连线数 6~32）。两者器件、需求都不同，连线数不具可比性。详见 `docs/wish_engine.md` 的「入口分组」。
 
-> **实测记录（2026-12-15 ~ 12-16，严格 DRC 口径复测；badge 于 12-16 修复至全绿并重录 demo）**：
+> **实测记录（2026-12-15 ~ 12-28，严格 DRC + 物理真实电气 v13 + DFM 复测）**：
 > - **`wish.md`（555 锂电呼吸灯 + Type-C 充电，`breathing_led_v9b` + `--revise` 2026-12-27）**：15 器件 / 49 引脚 / 11 网，实机 `--revise "增加电源状态指示LED"` 增至 **17 器件 / 53 引脚 / 12 网**、`101.9×52.6mm`（`100%` 布通 / 61 traces）、**`SCH=True, PCB=True, pcbIssues=0`、`JLCPCB_PCBA=True`、物理真实电气 `ok=True (13/13)`**（v10 口径含 `TP4056.EP->GND`；`D1=3.0mA`, `NE555=4.8Hz`, `TP4056=600mA`, `J1.EH×4->GND`, `min_edge_clearance=3.18mm`）。
 > - **24V 四层 FOC 驱动板实测（`DRV8301DCAR C98969 + STM32F103C8T6 + TJA1050 CAN`，`foc_live_v6` 2026-12-28）**：修复 `DRV8301` 真实脚名 `NSCS`（原 `SCS`）与 `EN-GATE`（原 `EN_GATE`）、`PVDD1/PVDD2=24V`、`VDD-SPI=3V3`（独立 `100nF` 去耦）、`STM32` `4×100nF`（ST AN2586 §2.1）、`GVDD(50V电容)/AVDD/DVDD` 严格隔离、24 器件 / 85 引脚 / 17 网、4 层 `92.0×68.99mm` / `2oz`（`copper_layer_count=4`, `via_count=61`, `min_trace=0.203mm → 1.24A`, `min_edge_clearance=5.98mm`, `pad_collision_pairs=0`）/ 333 traces / 覆铜 4 区，**`SCH=True, PCB=True, pcbIssues=0`、`JLCPCB_PCBA=True`、物理真实电气 `ok=True (13/13)`**；FPS 最远点逐脚布局 + 去耦电容就近 GND 过孔缝合将 **最大去耦间距 `28.1mm → 12.4mm`（降幅 56%，`U1.3V3` 与 `U2` 四侧 `3V3` 告警全清零）**、**Buck 输入热回路 `buck_in_cap_max_mm=4.3mm`（较 `v2` `7.7mm` -44%）**、**去耦 GND 过孔最大距离 `decap_via_max_mm`: `9.0mm → 2.5mm`（-72%）**。
 > - **通用固定模板新需求实测（`STM32F103C8T6 + Type-C + CH340C + OLED + 2红1绿LED + 多阻值电阻 + 2按键`，`stm32_live_v9` 2026-12-28）**：名称与数量对账 `10/10`、电力电路体检 `13/13`、31 器件 / 103 引脚 / 22 网络（`SW1/SW2` 对角脚 `1-4`、`BOOT0` 拉高 `3V3` + `R5 10kΩ` 下拉、`NRST` `100nF` POR 电容、`STM32` `4×100nF` 去耦、`VBAT->3V3`、`J1.EH×4->GND`）、实际 Gerber 板框 `80.49×57.51mm` 2 层 4 安装孔、448 traces、`SCH=True, PCB=True, pcbIssues=0`、`JLCPCB_PCBA=True`、**物理真实电气 `ok=True (19/19；网表审计 17/17 零错误零告警)`**；晶振负载电容 **`11.8mm → 4.8mm`**、**最大去耦间距 `18.0mm → 11.3mm`（`U1/U2/U4` 全部去耦与 `mcu_multi_vdd_decoupling` 告警 100% 清零；`min_edge_clearance=4.65mm`, `pad_collision_pairs=0`）**。（注：去耦电容本地 GND 过孔缝合已在 `foc_live_v6` 验证将 `decap_via_max_mm` 从 `9.0mm` 压至 `2.5mm`；`stm32_live_v9` 为该补孔前一次实测，尚余 `C4` 过孔 `9.2mm` 告警。）
 > - **高压工控电力板实测（`24V 大电流 + LM2596S-5.0 + STM32 + TJA1050 CAN + 继电器 + 蜂鸣器`，`power_live_v5` 2026-12-28）**：`2oz` (`copperThickness2oz`)、30 器件 / 99 引脚 / 19 网络（`J2: KF301-5.0-2P C474881`、`C1: CC1206X7R50V106KN C54916841` 50V、`L1: SWPA8040S470MT C83466` `Isat=1.75A`、`D2: SS36 C9900010124` 60V、`Q2: DMN6075S C5122015` 60V 驱 `K1: HF46F/24-HS1T C182929` 线圈 `1-6`、`STM32` `4×100nF`、`BZ1->3V3`、`PB9=CAN_TX / PB8=CAN_RX`、`J1.EH×4->GND`）、实际 Gerber 板框 `97.74×68.99mm` 2 层 4 安装孔、125 traces（`100%` 布通，较 `v4` 420 traces 精简 70%）、`SCH=True, PCB=True, pcbIssues=0`、`JLCPCB_PCBA=True`、**物理真实电气 `ok=True (19/19；网表审计 17/17 零错误零告警)`**；**独立焊盘碰撞审计抓出并修复 `v4` 中 LCEDA 同网 DRC 漏报的 `D2<->L1 (0.09mm)` 物理重叠（`v5`: `pad_collision_pairs=0`）**；**`decap_via_max_mm`: `8.9mm → 1.5mm` (-83%)**、**`buck_sw_loop_max_mm`: `40.2mm → 14.7mm` (-63%，`D2` 告警清零)**、`buck_in_cap_max_mm=12.9mm`、`inductor_leakage_min_mm=16.9mm`、`min_edge_clearance=6.41mm`、`buck_lc=7341.3Hz`、`U4 ΔT=10.2°C`。
 > - **教程四层点阵板（`--demo badge`）— ✅ `badge_v15_wish.zip` 实机全绿（已替代旧 `badge_v13_wish.zip`）**：2026-12-27 在 LCEDA Pro `4.1.140` 完整重跑 4 层 283 器件点阵板并通过全部验收：**256/256 独立 ROW×COM 交叉点**、功能 **`9/9` 通过**、4 层 PCB `110.97×56.92mm` / 2703 traces / `DRC ok=True (PCB=True, SCH=True, pcbIssues=0)`、飞针焊盘碰撞 **`0`**、`min_edge_clearance=4.43mm`、`JLCPCB_PCBA=True`（`Gerber=17层`, `BOM=16行`, `PnP=283行`, `netlist_pads=11820B`）、**物理真实电气 `ok=True (17/20 passed，零错误)`**（v7 口径新增 `stm32_nrst_por_cap` 告警）。关键改进（相对 `v13`）：`SW1-3` 改接对角脚 `1-4`（消除 `1-2` 内部常短死短路）、`BOOT0` 拉高 `3V3` 并补 `R7 10kΩ` 下拉、`F1` 改为 `C545217 (0.75A/16V)`、`U3.VBAT->3V3`、`U5.SDx/SCx->GND`、`J1.EH×4->GND`；**晶振负载电容最大距离 `50.1mm → 11.4mm`，IC 去耦电容最大距离 `73.8mm → 14.3mm`**（解析指标：`crystal_cl_pf=15.0pF`, `min_trace=0.127mm / 0.53A@1oz`, `U4 ΔT≈42.5°C@100mA`）。（注：`demo/` 录屏与截图仍为早期 `v13` 批次录制，尚未重录。）
-> - **多模型编排器跨进程闭环（`wishforge.py` & `test_case_1/2/3`）**：采用严格 DRC（违规与警告均拦截）及严格模型验证断言（mock 明确标注 `未验证` 而非通过）。
-> - **如实边界**：① 当前开发环境未配置真实云端 LLM API Key，`wishforge.py` 跨模型交叉验证处于「未验证（mock 不计入通过）」状态；② 交付白名单中 `badge_v15_wish.zip` 与全部当前 `wish.py` 实跑目录（`wish_555_rev` `13/13`、`wish_stm32` `19/19`、`wish_hv_power` `19/19`、`wish_cold_chip` `14/17`、`foc_live_v6` `14/14`）**全部实现 DRC/功能/PCBA/物理电气四项全绿**；③ 其余 3 个历史 `wishforge.py` 交付包（`case1_555`、`case2_esp32`、`case3_foc`）仍保留原实测 ZIP 并由 `audit_all_deliverables.py` 如实暴露其历史物理缺陷（相应根因均已在源码修复）；④ 本机未安装 `ngspice`，`crystal_cl_pf` / `buck_lc_resonance_hz` / `ldo_thermal_dt_c_100ma` 为解析计算而非 SPICE 仿真。
+> - **多模型编排器跨进程闭环（`wishforge.py` & `test_case_1/2/3`，2026-12-28 实机全量重跑）**：采用严格 DRC（违规与警告均拦截）、物理真实电气硬门禁与严格模型验证断言（mock 明确标注 `未验证`）。3 个案例均已用最新引擎实机重跑并通过 `--revise`：`case1_555_orch`（15 器件 / 49 连脚、`func=5/5`、`phys=13/13`）、`case2_esp32_orch`（11 器件 / 40 连脚、`func=5/5`、`phys=10/10`）、`case3_foc_orch`（26 器件 / 89 连脚、两次改版、`func=5/5`、`phys=16/16`）。
+> - **如实边界**：① 当前开发环境未配置真实云端 LLM API Key，`wishforge.py` 跨模型交叉验证处于「未验证（mock 不计入通过）」状态；② **`audit_all_deliverables.py --strict-physics` 全量 `9/9` 通过**（4 个交付白名单 ZIP + 5 个本地实跑目录全部达成 DRC / 功能 / 物理真实电气 / PCBA 四项全绿；`work_badge/deliverables` 已同步刷新为 `badge_v15_wish.zip`）；③ 本机未安装 `ngspice`，`crystal_cl_pf` / `buck_lc_resonance_hz` / `ldo_thermal_dt_c_100ma` 为解析计算而非 SPICE 仿真。
 
 ### 2026-12-27 物理电气审计（v2）与真实硬件缺陷修复
 
@@ -43,6 +43,7 @@
   - **全铜层 SI 圆弧重建 + `RP-001` + `24V` 0603 电阻过功耗修复 v12**：`DP-001` 扩展至内电层 `.G1~.G8` 与 `G02/G03` 圆弧真实弧长（修正 `foc_live_v6` `CAN` 走线跨内层后偏斜实为 `10.64/8.89mm, 1.75mm≈11.7ps` 而非仅外层时的 `8.27mm`）；新增 `RP-001` 高速换层过孔邻近过孔距离检查（4 份含高速信号实机板实测 `0.8~5.0mm`）；修复 `wish_engine.py` 与 `revision_engine.py` 在 `24V` 轨为新增 LED 误配 `4.7kΩ`（`103mW > 0603 100mW` 额定功耗）的隐蔽缺陷，统一升至 `10kΩ C25804`（`48mW`）。
   - **LCSC 真实网表参数提取 + MOSFET 驱动安全 + `G36` 参考平面审计 v13（`src/electrical_physics.py`）**：`_extract_comp_meta()` 补读 `DeviceName`、`Description`、`Drain to Source Voltage`、`Gate Threshold Voltage (Vgs(th))`、`Voltage Rating`（修复 `AO3400A` 等 `Manufacturer Part` 留空器件漏检耐压的盲区）；新增 `mosfet_gate_pulldown_present` 与 `mosfet_logic_level_drive`（防复位误触发与 3.3V 直驱高压阈值管烧管）；新增 EMC `GP-003` `copper_pour_counts`（`pcb_missing_reference_plane`）校验底层/内电层是否具备真实 `G36` 覆铜平面，实测 5 份实机包全通过（`foc_live_v6` `GBL=1,G1=1,G2=1,GTL=7`；`badge_v15` `GBL=9,G1=4,G2=2,GTL=12`）。
   - **高压器件选型升级 & `EH` 接地 & 点阵重试防叠放**：`24V/12V` 与 `GVDD` 强制选用 `CC1206X7R50V106KN` (`C54916841`, 50V X7R 1206)；`24V` Buck 升级 `SS36` (`C9900010124`) 与 `SWPA8040S470MT` (`C83466`)；`24V` 继电器驱动升级逻辑电平 `DMN6075S` (`C5122015`, 60V 3A) 并修复自动 MOS 误加去耦电容与 `CC1206` 位号前缀 Bug；Type-C `EH` 屏蔽脚全接地；`build_pcb.js` 修复 `hasLedMatrix` 控制区就近布局及 `preserveExisting` 重试拆分点阵重叠 Bug。
+  - **编排器/布局/隐私加固（2026-12-28 实机复测）**：修复 `orchestrator.py` `ErrorType.INVENTORY_ERROR` 崩溃（改用 `INVENTORY_OOS`）；抽取共享 `redact_local_paths()` 统一在 `wish_engine.py` 与 `cli_bridge.py` 写入 `manifest.json` 前脱敏本地路径；实机重跑 `case1` 时飞针碰撞审计抓出 `BT1<->D1`（`18650` 电池盒大焊盘被 `build_pcb.js` 的 `spanW > usableW * 0.5` 跳过 `placedBoxes` 重叠检查所致），已为 `BT*` 增设 `padPad=155` 并强制执行重叠避让，复测全量交付 **`9/9` 物理电气通过**。
   - **工程健壮性**：`export_all.js` 导出 `netlist_pads.net`；`SelfHealer` 错误清零后参数自动回落；`wish_engine.py` 重试 PCB 后同步更新 `result.pcb`；修复 Windows GBK 控制台输出 `I²C`/`Ω` 崩溃；新增加固版 `.github/workflows/ci.yml`。
 - **审计命令**：
   - `python scripts/audit_all_deliverables.py --shipped-only`（校验 4 个交付 ZIP）
@@ -57,7 +58,7 @@ WishForge（许愿工坊）是一个**模型无关的 AI Agent 工作流**，用
 ### 核心能力
 
 1. **固定模板子句级精准拆解与对账（`reconciliation`）** — 按 `我想要` / `关键器件` / `PCB 约束` / `验收标准` 分段解析；逐条核对名称、型号、C 号与数量（支持 `4颗` / `x4` / `*4` / `数量:4` / 中文数字），杜绝跨子句抢数量、同阻值/多颜色误吞与示例段污染；单/双字母前缀未知型号（如 `MPU6050`、`W25Q32`）自动抽取并交由官方库检索。
-2. **基础电力电路规范自动补全与体检（`audit_wish_electrical_rules` / `_repair_model_wish`）** — 对规则与大模型 JSON 双路径均强制执行 USB-C `CC1/CC2 5.1kΩ` 下拉、`24V/12V -> LM2596S-5.0 + 47µH 电感 + SS34 -> 5V -> AMS1117/ME6211 -> 3V3` 电源隔离（及 `RP2040 1V1_CORE` 隔离）、离散 LED 串联限流电阻（`<=5V 1kΩ / >=12V 4.7kΩ`）、IC `100nF/10µF` 去耦滤波、I2C 双 `4.7kΩ` 上拉、无源晶振双 `22pF` 负载电容、`CAN 120Ω` 终端与感性负载续流二极管，并自动剔除单脚悬空网。
+2. **基础电力电路规范自动补全与体检（`audit_wish_electrical_rules` / `_repair_model_wish`）** — 对规则与大模型 JSON 双路径均强制执行 USB-C `CC1/CC2 5.1kΩ` 下拉、`24V/12V -> LM2596S-5.0 + 47µH 电感 + SS34 -> 5V -> AMS1117/ME6211 -> 3V3` 电源隔离（及 `RP2040 1V1_CORE` 隔离）、离散 LED 串联限流电阻（`<=5V 1kΩ / 12V 4.7kΩ / 24V 10kΩ`）、IC `100nF/10µF` 去耦滤波、I2C 双 `4.7kΩ` 上拉、无源晶振双 `22pF` 负载电容、`CAN 120Ω` 终端与感性负载续流二极管，并自动剔除单脚悬空网。
 3. **器件选型与实放引脚自省（`inspect_pins.js` + `refine_nets_with_live_pins`）** — 按 C 号查询立创商城当日库存与官方在库检索；`place_by_name` 后自动读取实放器件真实引脚，纠偏占位电源/地名与 `3.3V/VLOGIC/VDDIO` 误接高压风险，并对未显式连线的冷门 I2C/SPI（含 `CS#`、`DI/DO`）/UART 芯片自动补全总线与 I2C 上拉。
 4. **原理图自动生成** — 逐脚核对电源/地/信号/NC，连字符/斜杠/`#`/多电源脚分词匹配，跨页同名标签，网表与逐脚表核对。
 5. **PCB 自动布局布线与 DFM 自检** — 板框/层数/铜厚（`2oz` 应用 `copperThickness2oz` 铜厚与间距规则并保持 `0.254mm / 10mil` 线宽以兼顾细间距焊盘安全距离）/安装孔，伴生阻容与晶振按网络亲和性就近布局，4 层板自动切换 `route_optimization=2` 与 Slot 冗余 GND 线段清理；导出后通过 `_inspect_export_dfm` 校验 `BOM/PnP/netlist/gerber.zip` 写入 `manifest.json["dfm_summary"]`。
@@ -78,8 +79,8 @@ WishForge（许愿工坊）是一个**模型无关的 AI Agent 工作流**，用
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/your-username/wishforge.git
-cd wishforge
+git clone https://github.com/jiuyishaonudemeng/WishForge-.git
+cd WishForge-
 
 # 2. 零外部依赖，纯Python标准库，开箱即用
 # 无需 pip install
@@ -137,18 +138,30 @@ python tests/test_case_3_foc_driver/test_foc_driver.py
 ## 项目结构
 
 ```
-wishforge/
+WishForge-/
+├── .github/workflows/ci.yml          # GitHub Actions CI（Python 3.10/3.13 + JS 语法 + 白名单核验）
+├── .gitignore                        # 严格排除 work*/logs/api_keys，仅白名单追踪 4 份交付 ZIP
+├── LICENSE                           # MIT License
 ├── wish.py                           # 许愿式主入口（支持 wish.md / --text / --demo / --revise / --report）
 ├── wish.md                           # 许愿文件模板（用户写这里）
 ├── wishforge.py                      # 多模型编排器入口（7家云端模型并行验证/演示）
 ├── README.md                         # 本文件
+├── demo/                             # 演示录屏与 5 张阶段截图（早期 v13 批次）
+├── scripts/
+│   ├── audit_all_deliverables.py     # 全交付包 DRC/功能/物理电气/PCBA 审计脚本
+│   ├── capture_lceda_window.py       # 窗口截图辅助
+│   ├── package_competition.py        # 竞赛干净包白名单打包器
+│   └── record_badge_demo.py          # 徽章演示录屏脚本
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                     # 统一 api_keys.json / 环境变量 / 动态工程与 CLI 路径加载
-│   ├── wish_engine.py                # 许愿引擎（分段解析→搜库放置→引脚自省纠偏→真实连线→PCB→双DRC→DFM自检打包→增量改版）
-│   ├── orchestrator.py               # 核心编排器（自愈增强版，6+1阶段工作流）
-│   ├── revision_engine.py            # 增量改版引擎（约束锁定+增量同步PCB与DRC复验）
-│   ├── self_healer.py                # 自愈引擎（错误日志+模式分析+策略升级）
+│   ├── electrical_physics.py         # 物理真实电气 + EMC/SI/热过孔 + JLCPCB 工艺审计器（v1~v13）
+│   ├── dfm_check.py                  # JLCPCB PCBA/钢网/BOM-PnP 一致性审计
+│   ├── pads_netlist.py               # PADS *_pads.net 网表解析器
+│   ├── wish_engine.py                # 许愿引擎（分段解析→搜库放置→引脚自省→连线→PCB→双DRC→物理门禁→脱敏打包→增量改版）
+│   ├── orchestrator.py               # 核心编排器（自愈增强版，6+1阶段工作流 + 物理硬门禁）
+│   ├── revision_engine.py            # 增量改版引擎（约束锁定+高压电阻安全+增量同步PCB与DRC复验）
+│   ├── self_healer.py                # 自愈引擎（错误日志+模式分析+策略升级+自动回落）
 │   ├── model_adapter/                # 模型适配层
 │   │   ├── __init__.py
 │   │   ├── base.py                   # 统一接口+提示词策略（含Pin-to-Net/DRC-0约束）+注册表
@@ -161,18 +174,16 @@ wishforge/
 │           ├── inspect_pins.js       # 实放器件真实引脚自省（修复占位引脚/电压域与总线自动挂载）
 │           ├── wire_schematic.js     # 电源/地符号+网络标签+斜杠/#/多电源脚匹配+NC标记
 │           ├── configure_stackup.js  # 多层板叠层配置（4层/6层内电层设置）
-│           ├── build_pcb.js          # 板框+2oz加宽线规则+POWER_RAILS+安装孔+伴生就近分区布局+自动布线+覆铜
-│           ├── export_all.js         # 导出 BOM/网表/Gerber/PnP
+│           ├── build_pcb.js          # 板框+2oz规则+POWER_RAILS+安装孔+焊盘感知FPS布局+本地GND过孔+布线覆铜
+│           ├── export_all.js         # 导出 BOM/网表/netlist_pads/Gerber/PnP
 │           └── search_devices.js     # 器件库搜索
 ├── tests/                            # 离线单测 + 3个端到端测试案例
 │   ├── assertions.py
 │   ├── test_wish_engine_offline.py
 │   ├── test_case_1_555_breathing_led/
-│   │   └── test_555_breathing_led.py
 │   ├── test_case_2_esp32_subscreen/
-│   │   └── test_esp32_subscreen.py
 │   └── test_case_3_foc_driver/
-│       └── test_foc_driver.py
+├── work_badge/badge_v15_wish.zip     # 4层 283 器件徽章交付包（打包至 deliverables/badge/）
 └── docs/                             # 设计文档
     ├── architecture.md               # 架构设计
     ├── wish_engine.md                # 许愿引擎设计与实测记录

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -308,3 +309,16 @@ def resolve_eda_cli_exe(eda_path: str = "") -> str:
             return str(cand)
 
     return "lceda-pro"
+
+
+def redact_local_paths(val):
+    """递归脱敏字符串中的个人用户目录路径（避免写入交付 manifest.json）。"""
+    if isinstance(val, str):
+        s = re.sub(r"[A-Za-z]:[/\\]+Users[/\\]+(?!<|your|example)[^/\\]+", "<USER_HOME>", val)
+        s = re.sub(r"[A-Za-z]:[/\\]+UserData[/\\]+Desktop", "<DESKTOP>", s, flags=re.I)
+        return s
+    if isinstance(val, list):
+        return [redact_local_paths(x) for x in val]
+    if isinstance(val, dict):
+        return {k: redact_local_paths(v) for k, v in val.items()}
+    return val

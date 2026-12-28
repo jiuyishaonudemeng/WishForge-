@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from ..config import get_default_projects_dir, resolve_eda_cli_exe
+from ..config import get_default_projects_dir, redact_local_paths, resolve_eda_cli_exe
 
 
 # ========== 数据结构 ==========
@@ -1362,7 +1362,7 @@ return { ok: true, kind, docUuid };
         if isinstance(manifest_extra, dict):
             manifest.update(manifest_extra)
         with open(os.path.join(source_dir, "manifest.json"), "w", encoding="utf-8") as f:
-            json.dump(manifest, f, ensure_ascii=False, indent=2)
+            json.dump(redact_local_paths(manifest), f, ensure_ascii=False, indent=2)
         out_abs = os.path.abspath(output_zip)
         try:
             with zipfile.ZipFile(output_zip, "w", zipfile.ZIP_DEFLATED) as zf:

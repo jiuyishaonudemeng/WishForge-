@@ -24,7 +24,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from .config import load_active_model_config
+from .config import load_active_model_config, redact_local_paths
 from .dfm_check import inspect_jlcpcb_dfm
 from .eda_bridge.cli_bridge import EDA_CLI
 from .electrical_physics import audit_physical_netlist
@@ -3771,20 +3771,9 @@ class WishEngine:
             "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "note": "components from official LCEDA library; schematic wired & PCB routed/poured",
         }
-        def _redact_local_paths(val):
-            if isinstance(val, str):
-                s = re.sub(r"[A-Za-z]:[/\\]Users[/\\](?!<)[^/\\]+", "<USER_HOME>", val)
-                s = re.sub(r"[A-Za-z]:[/\\]UserData[/\\]Desktop", "<DESKTOP>", s, flags=re.I)
-                return s
-            if isinstance(val, list):
-                return [_redact_local_paths(x) for x in val]
-            if isinstance(val, dict):
-                return {k: _redact_local_paths(v) for k, v in val.items()}
-            return val
-
         manifest_path = os.path.join(output_dir, "manifest.json")
         Path(manifest_path).write_text(
-            json.dumps(_redact_local_paths(manifest), ensure_ascii=False, indent=2), encoding="utf-8"
+            json.dumps(redact_local_paths(manifest), ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
         zip_path = os.path.join(self.work_dir, f"{wish.project_name}_wish.zip")

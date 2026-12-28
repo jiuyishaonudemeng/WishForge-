@@ -203,7 +203,7 @@ class WishForgeOrchestrator:
         }.get(stage_name, "cli_call")
         stage_error_type = {
             "requirement": ErrorType.MODEL_CALL,
-            "selection": ErrorType.INVENTORY_ERROR,
+            "selection": ErrorType.INVENTORY_OOS,
             "project": ErrorType.CLI_ERROR,
             "schematic": ErrorType.SCHEMATIC_ERROR,
             "pcb": ErrorType.PCB_ERROR,

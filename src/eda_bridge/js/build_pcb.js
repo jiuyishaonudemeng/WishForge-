@@ -141,10 +141,11 @@ try {
           sigNets = [...netSet];
           pwrNets = [...pwrSet];
           if (Number.isFinite(loX)) {
-            const isCompact2Pin = pins.length <= 2 && !/^(?:J|SW|K|U|L)/i.test(ref) && (hiX - loX) <= 120 && (hiY - loY) <= 120;
+            const isCompact2Pin = pins.length <= 2 && !/^(?:J|SW|K|U|L|BT)/i.test(ref) && (hiX - loX) <= 120 && (hiY - loY) <= 120;
+            const isBattery = /^BT/i.test(ref) || /18650|battery|电池/i.test(name);
             const isPowerInd = /^L/i.test(ref) && ((hiX - loX) >= 150 || /swpa|cdrh|470|6045|8040|1040/i.test(name));
             const isPowerDiode = /^D/i.test(ref) && /ss[1-5]|sma|smb|smc|m7|1n58|sr[1-5]/i.test(name);
-            const padPad = isPowerInd ? 185 : (isPowerDiode ? 105 : (isCompact2Pin ? 42 : ((/^(?:J|SW|K|U)/i.test(ref) || pins.length >= 6) ? 105 : 70)));
+            const padPad = isPowerInd ? 185 : (isBattery ? 155 : (isPowerDiode ? 105 : (isCompact2Pin ? 42 : ((/^(?:J|SW|K|U)/i.test(ref) || pins.length >= 6) ? 105 : 70))));
             minDx = loX - padPad; maxDx = hiX + padPad;
             minDy = loY - padPad; maxDy = hiY + padPad;
           }
@@ -250,7 +251,7 @@ try {
   }
   function placeNonOverlapping(ci, prefX, prefY, zone) {
     const pos0 = clampCoord(ci, prefX, prefY);
-    if (!placedBoxes.length || ci.spanW > usableW * 0.5) {
+    if (!placedBoxes.length) {
       placedBoxes.push({ x1: pos0.x + ci.minDx, x2: pos0.x + ci.maxDx, y1: pos0.y + ci.minDy, y2: pos0.y + ci.maxDy });
       placedCoords.push({ ref: ci.ref, name: ci.name, x: pos0.x, y: pos0.y, zone });
       return pos0;

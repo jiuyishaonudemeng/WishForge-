@@ -23,6 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 # 根目录允许打包的顶层文件（白名单）
 WHITELIST_ROOT_FILES = [
     "README.md",
+    "LICENSE",
     "wish.py",
     "wishforge.py",
     "wish.md",
