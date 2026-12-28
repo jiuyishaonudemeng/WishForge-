@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+*.env
+
+# Project work files
+work/
+work_*/
+logs/
+*.eprj3
+*.zip
+*_verify/
+
+# Exception: keep the 4 final deliverable ZIPs versioned (whitelist from package_competition.py).
+# Git cannot re-include a file if its parent dir is ignored, so un-ignore the specific
+# work dirs, ignore all their contents, then whitelist just the deliverable ZIPs.
+!tests/test_case_1_555_breathing_led/work/
+tests/test_case_1_555_breathing_led/work/*
+!tests/test_case_1_555_breathing_led/work/555_breathing_led.zip
+
+!tests/test_case_2_esp32_subscreen/work/
+tests/test_case_2_esp32_subscreen/work/*
+!tests/test_case_2_esp32_subscreen/work/esp32_subscreen.zip
+
+!tests/test_case_3_foc_driver/work/
+tests/test_case_3_foc_driver/work/*
+!tests/test_case_3_foc_driver/work/foc_driver_840.zip
+
+!work_badge/
+work_badge/*
+!work_badge/badge_v15_wish.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# API Keys (never commit)
+api_keys.json
+secrets.json

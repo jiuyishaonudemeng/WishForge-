@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-verify:
+    name: Python ${{ matrix.python-version }} + JS Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Byte-compile Python sources
+        run: |
+          python -m py_compile wish.py wishforge.py \
+            src/*.py src/eda_bridge/*.py src/model_adapter/*.py \
+            scripts/*.py tests/*.py
+
+      - name: Run offline unit & regression tests
+        run: python tests/test_wish_engine_offline.py
+
+      - name: Audit shipped deliverable ZIPs (DRC + functional connectivity + JLCPCB DFM)
+        run: python scripts/audit_all_deliverables.py --shipped-only
+
+      - name: Dry-run CLI entrypoints
+        run: |
+          python wish.py wish.md --dry-run
+          python wish.py --demo badge --dry-run
+          python wishforge.py --list-models
+
+      - name: Verify clean competition package build
+        run: python scripts/package_competition.py -o "${{ runner.temp }}/WishForge_competition_clean.zip"
+
+      - name: Syntax-check LCEDA JS scripts
+        run: |
+          python - <<'PY'
+          import glob, subprocess, sys
+          failed = 0
+          for path in sorted(glob.glob("src/eda_bridge/js/*.js")):
+              src = open(path, encoding="utf-8").read()
+              wrapped = "async function __wf__() {\n" + src + "\n}\n"
+              res = subprocess.run(
+                  ["node", "--input-type=module", "--check"],
+                  input=wrapped, text=True, capture_output=True,
+              )
+              if res.returncode != 0:
+                  print(f"FAIL {path}:\n{res.stderr}", file=sys.stderr)
+                  failed += 1
+              else:
+                  print(f"OK   {path}")
+          sys.exit(failed)
+          PY
